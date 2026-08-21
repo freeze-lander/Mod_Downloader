@@ -1,0 +1,570 @@
+﻿<Window x:Class="Mod_Downloader.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Modrinth Mod Downloader" Height="780" Width="1180"
+        MinHeight="640" MinWidth="960"
+        Background="#0B1120" WindowStartupLocation="CenterScreen"
+        WindowStyle="None" AllowsTransparency="True"
+        FontFamily="Segoe UI"
+        UseLayoutRounding="True"
+        SnapsToDevicePixels="True"
+        TextOptions.TextFormattingMode="Ideal"
+        TextOptions.TextRenderingMode="ClearType"
+        RenderOptions.BitmapScalingMode="HighQuality">
+
+    <Window.Resources>
+
+        <!-- ============ COLOR PALETTE ============ -->
+        <SolidColorBrush x:Key="BgDark" Color="#0B1120"/>
+        <SolidColorBrush x:Key="CardBg" Color="#141B2D"/>
+        <SolidColorBrush x:Key="CardBgAlt" Color="#171F33"/>
+        <SolidColorBrush x:Key="CardHoverBg" Color="#1E2A44"/>
+        <SolidColorBrush x:Key="AccentGreen" Color="#22D3A6"/>
+        <SolidColorBrush x:Key="AccentGreenHover" Color="#16B890"/>
+        <SolidColorBrush x:Key="AccentGreenSoft" Color="#1A22D3A6"/>
+        <SolidColorBrush x:Key="TextPrimary" Color="#F1F5F9"/>
+        <SolidColorBrush x:Key="TextMuted" Color="#7C8AA5"/>
+        <SolidColorBrush x:Key="TextFaint" Color="#4B5773"/>
+        <SolidColorBrush x:Key="BorderBrush" Color="#232E47"/>
+        <SolidColorBrush x:Key="BorderBrushSoft" Color="#1B2438"/>
+
+        <LinearGradientBrush x:Key="AccentGradient" StartPoint="0,0" EndPoint="1,1">
+            <GradientStop Color="#22D3A6" Offset="0"/>
+            <GradientStop Color="#0EA5E9" Offset="1"/>
+        </LinearGradientBrush>
+
+        <LinearGradientBrush x:Key="HeaderGlow" StartPoint="0,0" EndPoint="1,0">
+            <GradientStop Color="#2222D3A6" Offset="0"/>
+            <GradientStop Color="#000B1120" Offset="1"/>
+        </LinearGradientBrush>
+
+        <!-- ============ DROP SHADOW ============ -->
+        <DropShadowEffect x:Key="CardShadow" Color="#000000" BlurRadius="24" ShadowDepth="4" Opacity="0.35"/>
+        <DropShadowEffect x:Key="ButtonGlow" Color="#22D3A6" BlurRadius="16" ShadowDepth="0" Opacity="0.5"/>
+
+        <!-- ============ WINDOW CONTROLS STYLES ============ -->
+        <Style x:Key="WindowControlButton" TargetType="Button">
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="Foreground" Value="{StaticResource TextMuted}"/>
+            <Setter Property="Width" Value="40"/>
+            <Setter Property="Height" Value="30"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="border" Background="{TemplateBinding Background}">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="border" Property="Background" Value="#232E47"/>
+                                <Setter Property="Foreground" Value="{StaticResource TextPrimary}"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style x:Key="CloseWindowButton" TargetType="Button" BasedOn="{StaticResource WindowControlButton}">
+            <Style.Triggers>
+                <Trigger Property="IsMouseOver" Value="True">
+                    <Setter Property="Background" Value="#EF4444"/>
+                    <Setter Property="Foreground" Value="White"/>
+                </Trigger>
+            </Style.Triggers>
+        </Style>
+
+        <!-- ============ SCROLLBAR ============ -->
+        <Style x:Key="ModernScrollBarThumb" TargetType="Thumb">
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Thumb">
+                        <Border Background="{StaticResource BorderBrush}" CornerRadius="4" Width="6"/>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style TargetType="ScrollBar">
+            <Setter Property="Width" Value="8"/>
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="ScrollBar">
+                        <Grid>
+                            <Track x:Name="PART_Track" IsDirectionReversed="True">
+                                <Track.Thumb>
+                                    <Thumb Style="{StaticResource ModernScrollBarThumb}"/>
+                                </Track.Thumb>
+                            </Track>
+                        </Grid>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- ============ PRIMARY BUTTON ============ -->
+        <Style x:Key="PrimaryButtonStyle" TargetType="Button">
+            <Setter Property="Background" Value="{StaticResource AccentGradient}"/>
+            <Setter Property="Foreground" Value="#08111F"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="FontSize" Value="13"/>
+            <Setter Property="Padding" Value="18,10"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="border" Background="{TemplateBinding Background}"
+                                CornerRadius="10" Padding="{TemplateBinding Padding}"
+                                Effect="{StaticResource ButtonGlow}">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="border" Property="Opacity" Value="0.88"/>
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter TargetName="border" Property="Opacity" Value="0.72"/>
+                            </Trigger>
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter TargetName="border" Property="Opacity" Value="0.35"/>
+                                <Setter TargetName="border" Property="Effect" Value="{x:Null}"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- ============ SECONDARY / GHOST BUTTON ============ -->
+        <Style x:Key="GhostButtonStyle" TargetType="Button">
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="Foreground" Value="{StaticResource TextMuted}"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="FontSize" Value="12"/>
+            <Setter Property="Padding" Value="14,7"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="border" Background="{TemplateBinding Background}"
+                                BorderBrush="{StaticResource BorderBrush}" BorderThickness="1"
+                                CornerRadius="10" Padding="{TemplateBinding Padding}">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="border" Property="Background" Value="{StaticResource CardHoverBg}"/>
+                                <Setter TargetName="border" Property="BorderBrush" Value="{StaticResource AccentGreen}"/>
+                                <Setter Property="Foreground" Value="{StaticResource TextPrimary}"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- ============ ICON-ONLY REMOVE BUTTON ============ -->
+        <Style x:Key="IconButtonStyle" TargetType="Button">
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="Foreground" Value="{StaticResource TextFaint}"/>
+            <Setter Property="Width" Value="28"/>
+            <Setter Property="Height" Value="28"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="FontSize" Value="14"/>
+            <Setter Property="FontWeight" Value="Bold"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="border" Background="{TemplateBinding Background}" CornerRadius="14">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="border" Property="Background" Value="#332F3F4D"/>
+                                <Setter Property="Foreground" Value="#F87171"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- ============ MODERN TEXTBOX ============ -->
+        <Style x:Key="ModernTextBox" TargetType="TextBox">
+            <Setter Property="Background" Value="{StaticResource CardBgAlt}"/>
+            <Setter Property="Foreground" Value="{StaticResource TextMuted}"/>
+            <Setter Property="CaretBrush" Value="{StaticResource AccentGreen}"/>
+            <Setter Property="BorderBrush" Value="{StaticResource BorderBrush}"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="Padding" Value="13,0"/>
+            <Setter Property="FontSize" Value="12"/>
+            <Setter Property="Height" Value="40"/>
+            <Setter Property="VerticalContentAlignment" Value="center"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="TextBox">
+                        <Border x:Name="border" Background="{TemplateBinding Background}"
+                                BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="{TemplateBinding BorderThickness}"
+                                CornerRadius="9">
+                            <ScrollViewer x:Name="PART_ContentHost" Margin="{TemplateBinding Padding}"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsFocused" Value="True">
+                                <Setter TargetName="border" Property="BorderBrush" Value="{StaticResource AccentGreen}"/>
+                            </Trigger>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="border" Property="BorderBrush" Value="#3A4A6B"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- ============ MODERN COMBOBOX ============ -->
+        <Style x:Key="ModernComboBox" TargetType="ComboBox">
+            <Setter Property="Background" Value="{StaticResource CardBgAlt}"/>
+            <Setter Property="Foreground" Value="{StaticResource TextPrimary}"/>
+            <Setter Property="BorderBrush" Value="{StaticResource BorderBrush}"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="Height" Value="38"/>
+            <Setter Property="Padding" Value="12,0"/>
+            <Setter Property="FontSize" Value="13"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="ComboBox">
+                        <Grid>
+                            <ToggleButton x:Name="ToggleBtn"
+                                          IsChecked="{Binding IsDropDownOpen, RelativeSource={RelativeSource TemplatedParent}, Mode=TwoWay}"
+                                          Focusable="False" ClickMode="Press">
+                                <ToggleButton.Template>
+                                    <ControlTemplate TargetType="ToggleButton">
+                                        <Border Background="{StaticResource CardBgAlt}" BorderBrush="{StaticResource BorderBrush}"
+                                                BorderThickness="1" CornerRadius="9">
+                                            <Grid>
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="*"/>
+                                                    <ColumnDefinition Width="24"/>
+                                                </Grid.ColumnDefinitions>
+                                                <Path Grid.Column="1" Data="M0,0 L4,4 L8,0" Stroke="{StaticResource TextMuted}"
+                                                      StrokeThickness="1.6" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                            </Grid>
+                                        </Border>
+                                    </ControlTemplate>
+                                </ToggleButton.Template>
+                            </ToggleButton>
+                            <ContentPresenter x:Name="ContentSite" IsHitTestVisible="False"
+                                               Content="{TemplateBinding SelectionBoxItem}"
+                                               Margin="{TemplateBinding Padding}"
+                                               VerticalAlignment="Center" HorizontalAlignment="Left"/>
+                            <Popup x:Name="Popup" Placement="Bottom" IsOpen="{TemplateBinding IsDropDownOpen}"
+                                   AllowsTransparency="True" Focusable="False" PopupAnimation="Fade">
+                                <Border Background="{StaticResource CardBgAlt}" BorderBrush="{StaticResource BorderBrush}"
+                                        BorderThickness="1" CornerRadius="9" Margin="0,4,0,0" MinWidth="{TemplateBinding ActualWidth}"
+                                        Effect="{StaticResource CardShadow}">
+                                    <ScrollViewer Margin="4" SnapsToDevicePixels="True">
+                                        <StackPanel IsItemsHost="True"/>
+                                    </ScrollViewer>
+                                </Border>
+                            </Popup>
+                        </Grid>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style TargetType="ComboBoxItem">
+            <Setter Property="Padding" Value="10,8"/>
+            <Setter Property="Foreground" Value="{StaticResource TextPrimary}"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="ComboBoxItem">
+                        <Border x:Name="border" Background="Transparent" CornerRadius="6" Padding="{TemplateBinding Padding}">
+                            <ContentPresenter/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsHighlighted" Value="True">
+                                <Setter TargetName="border" Property="Background" Value="{StaticResource CardHoverBg}"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- ============ RESULT / BASKET CARD ============ -->
+        <Style x:Key="ModCardStyle" TargetType="Border">
+            <Setter Property="Background" Value="{StaticResource CardBgAlt}"/>
+            <Setter Property="BorderBrush" Value="{StaticResource BorderBrushSoft}"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="CornerRadius" Value="10"/>
+            <Setter Property="Padding" Value="14,12"/>
+            <Setter Property="Margin" Value="0,0,0,8"/>
+            <Style.Triggers>
+                <Trigger Property="IsMouseOver" Value="True">
+                    <Setter Property="Background" Value="{StaticResource CardHoverBg}"/>
+                    <Setter Property="BorderBrush" Value="{StaticResource AccentGreen}"/>
+                </Trigger>
+            </Style.Triggers>
+        </Style>
+
+        <!-- ============ PROGRESS BAR ============ -->
+        <Style x:Key="ModernProgressBar" TargetType="ProgressBar">
+            <Setter Property="Height" Value="8"/>
+            <Setter Property="Background" Value="{StaticResource CardBgAlt}"/>
+            <Setter Property="Foreground" Value="{StaticResource AccentGreen}"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="ProgressBar">
+                        <Border Background="{TemplateBinding Background}" CornerRadius="4">
+                            <Grid ClipToBounds="True">
+                                <Border x:Name="PART_Track" CornerRadius="4"/>
+                                <Border x:Name="PART_Indicator" Background="{StaticResource AccentGradient}"
+                                        CornerRadius="4" HorizontalAlignment="Left"/>
+                            </Grid>
+                        </Border>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+    </Window.Resources>
+
+    <Border BorderBrush="{StaticResource BorderBrush}" BorderThickness="1">
+        <Grid Background="{StaticResource BgDark}">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="*"/>
+            </Grid.RowDefinitions>
+
+            <!-- ================= CUSTOM TITLE BAR ================= -->
+            <Grid Grid.Row="0" Background="{StaticResource CardBg}" MouseDown="TitleBar_MouseDown" Height="32">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+
+                <TextBlock Grid.Column="0" Text="Modrinth Mod Downloader" Foreground="{StaticResource TextMuted}" 
+                           FontSize="12" VerticalAlignment="Center" Margin="12,0,0,0"/>
+
+                <StackPanel Grid.Column="1" Orientation="Horizontal">
+                    <Button Content="—" Click="MinimizeBtn_Click" Style="{StaticResource WindowControlButton}"/>
+                    <Button Content="☐" Click="MaximizeBtn_Click" Style="{StaticResource WindowControlButton}"/>
+                    <Button Content="✕" Click="CloseBtn_Click" Style="{StaticResource CloseWindowButton}"/>
+                </StackPanel>
+            </Grid>
+
+            <!-- ================= ERROR BANNER ================= -->
+            <Border x:Name="ErrorMessageBanner" Grid.Row="1" Background="#3B0707" BorderBrush="#EF4444" 
+                    BorderThickness="0,0,0,1" Padding="14,8" Visibility="Collapsed">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+
+                    <TextBlock x:Name="ErrorMessageText" Grid.Column="0" Foreground="#FCA5A5" 
+                               FontSize="12" VerticalAlignment="Center" TextWrapping="Wrap"/>
+
+                    <Button Grid.Column="1" Content="✕" Click="HideError_Click" 
+                            Style="{StaticResource IconButtonStyle}" Height="22" Width="22" FontSize="11"/>
+                </Grid>
+            </Border>
+
+            <!-- ================= HEADER ================= -->
+            <Border Grid.Row="2" Background="{StaticResource HeaderGlow}" Padding="28,22">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+
+                    <StackPanel Grid.Column="0" Orientation="Horizontal">
+                        <Border Width="38" Height="38" CornerRadius="10" Background="{StaticResource AccentGradient}"
+                                Margin="0,0,12,0">
+                            <TextBlock Text="M" FontSize="18" FontWeight="Bold" Foreground="#08111F"
+                                       HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                        <StackPanel VerticalAlignment="Center">
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Text="Modrinth " Foreground="{StaticResource TextPrimary}" FontSize="21" FontWeight="Bold"/>
+                                <TextBlock Text="Basket Downloader" Foreground="{StaticResource AccentGreen}" FontSize="21" FontWeight="Bold"/>
+                            </StackPanel>
+                            <TextBlock Text="Search, collect, and bulk-download Minecraft mods" Foreground="{StaticResource TextMuted}"
+                                       FontSize="12" Margin="0,2,0,0"/>
+                        </StackPanel>
+                    </StackPanel>
+
+                    <Border Grid.Column="1" Background="{StaticResource AccentGreenSoft}" CornerRadius="10" Padding="12,7" VerticalAlignment="Center">
+                        <StackPanel Orientation="Horizontal">
+                            <Ellipse Width="7" Height="7" Fill="{StaticResource AccentGreen}" VerticalAlignment="Center" Margin="0,0,7,0"/>
+                            <TextBlock Text="Modrinth API Connected" Foreground="{StaticResource AccentGreen}" FontSize="12" FontWeight="SemiBold"/>
+                        </StackPanel>
+                    </Border>
+                </Grid>
+            </Border>
+
+            <!-- ================= MAIN CONTENT ================= -->
+            <Grid Grid.Row="3" Margin="24,4,24,24">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="16"/>
+                    <ColumnDefinition Width="380"/>
+                </Grid.ColumnDefinitions>
+
+                <!-- ============ SEARCH PANEL ============ -->
+                <Border Grid.Column="0" Background="{StaticResource CardBg}" CornerRadius="14" Padding="22"
+                        BorderBrush="{StaticResource BorderBrushSoft}" BorderThickness="1" Effect="{StaticResource CardShadow}">
+                    <Grid>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="*"/>
+                        </Grid.RowDefinitions>
+
+                        <StackPanel Grid.Row="0" Orientation="Horizontal" Margin="0,0,0,18">
+                            <TextBlock Text="Search Mods" Foreground="{StaticResource TextPrimary}" FontSize="16" FontWeight="Bold"/>
+                        </StackPanel>
+
+                        <!-- Search Controls Bar -->
+                        <Grid Grid.Row="1" Margin="0,0,0,18">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="2*"/>
+                                <ColumnDefinition Width="10"/>
+                                <ColumnDefinition Width="1*"/>
+                                <ColumnDefinition Width="10"/>
+                                <ColumnDefinition Width="1*"/>
+                                <ColumnDefinition Width="10"/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+
+                            <TextBox x:Name="SearchInput" Grid.Column="0" Style="{StaticResource ModernTextBox}"
+                                     GotFocus="RemovePlaceholder" LostFocus="AddPlaceholder" Text="Search mod name..."/>
+
+                            <TextBox x:Name="VersionInput" Grid.Column="2" Style="{StaticResource ModernTextBox}"
+                                     GotFocus="RemovePlaceholder" LostFocus="AddPlaceholder" Text="1.20.1"/>
+
+                            <ComboBox x:Name="LoaderInput" Grid.Column="4" Style="{StaticResource ModernComboBox}">
+                                <ComboBoxItem Content="Any Loader" IsSelected="True"/>
+                                <ComboBoxItem Content="Fabric"/>
+                                <ComboBoxItem Content="Forge"/>
+                                <ComboBoxItem Content="Quilt"/>
+                                <ComboBoxItem Content="NeoForge"/>
+                            </ComboBox>
+
+                            <Button Grid.Column="6" Content="Search" Click="SearchMods_Click" Style="{StaticResource PrimaryButtonStyle}"/>
+                        </Grid>
+
+                        <!-- Results List Area -->
+                        <ScrollViewer Grid.Row="2" VerticalScrollBarVisibility="Auto">
+                            <StackPanel x:Name="SearchResultsPanel">
+
+                                <!-- Example result card -->
+                                <Border Style="{StaticResource ModCardStyle}">
+                                    <Grid>
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="Auto"/>
+                                            <ColumnDefinition Width="*"/>
+                                            <ColumnDefinition Width="Auto"/>
+                                        </Grid.ColumnDefinitions>
+
+                                        <Border Grid.Column="0" Width="42" Height="42" CornerRadius="10"
+                                                Background="{StaticResource CardHoverBg}" Margin="0,0,12,0"/>
+
+                                        <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                                            <TextBlock Text="Sodium" Foreground="{StaticResource TextPrimary}" FontWeight="SemiBold" FontSize="13.5"/>
+                                            <TextBlock Text="A modern rendering engine and optimization mod" Foreground="{StaticResource TextMuted}"
+                                                       FontSize="11.5" TextTrimming="CharacterEllipsis" Margin="0,2,0,0"/>
+                                        </StackPanel>
+
+                                        <Button Grid.Column="2" Content="+ Add" Style="{StaticResource GhostButtonStyle}" VerticalAlignment="Center"/>
+                                    </Grid>
+                                </Border>
+
+                            </StackPanel>
+                        </ScrollViewer>
+                    </Grid>
+                </Border>
+
+                <!-- ============ BASKET SIDEBAR ============ -->
+                <Border Grid.Column="2" Background="{StaticResource CardBg}" CornerRadius="14" Padding="22"
+                        BorderBrush="{StaticResource BorderBrushSoft}" BorderThickness="1" Effect="{StaticResource CardShadow}">
+                    <Grid>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="*"/>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                        </Grid.RowDefinitions>
+
+                        <Grid Grid.Row="0" Margin="0,0,0,16">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Grid.Column="0" Text="Basket" Foreground="{StaticResource TextPrimary}" FontSize="16" FontWeight="Bold"
+                                       VerticalAlignment="Center"/>
+                            <Border Grid.Column="1" Background="{StaticResource AccentGreenSoft}" CornerRadius="12" Padding="10,3">
+                                <TextBlock x:Name="BasketCountText" Text="0 Mods" Foreground="{StaticResource AccentGreen}"
+                                           FontWeight="Bold" FontSize="11.5"/>
+                            </Border>
+                        </Grid>
+
+                        <!-- Items Container -->
+                        <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto">
+                            <StackPanel x:Name="BasketPanel">
+
+                                <!-- Empty-state placeholder -->
+                                <StackPanel x:Name="EmptyBasketState" HorizontalAlignment="Center" Margin="0,40,0,0">
+                                    <Ellipse Width="52" Height="52" Fill="{StaticResource CardBgAlt}" HorizontalAlignment="Center"/>
+                                    <TextBlock Text="Your basket is empty" Foreground="{StaticResource TextMuted}" FontSize="12.5"
+                                               HorizontalAlignment="Center" Margin="0,14,0,0"/>
+                                    <TextBlock Text="Search and add mods to get started" Foreground="{StaticResource TextFaint}" FontSize="11"
+                                               HorizontalAlignment="Center" Margin="0,4,0,0"/>
+                                </StackPanel>
+
+                                <!-- Example basket item card -->
+                                <Border Style="{StaticResource ModCardStyle}" Visibility="Collapsed">
+                                    <Grid>
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*"/>
+                                            <ColumnDefinition Width="Auto"/>
+                                        </Grid.ColumnDefinitions>
+                                        <StackPanel Grid.Column="0">
+                                            <TextBlock Text="Sodium" Foreground="{StaticResource TextPrimary}" FontWeight="SemiBold" FontSize="13"/>
+                                            <TextBlock Text="1.20.1  •  Fabric" Foreground="{StaticResource TextMuted}" FontSize="11" Margin="0,2,0,0"/>
+                                        </StackPanel>
+                                        <Button Grid.Column="1" Content="✕" Style="{StaticResource IconButtonStyle}" VerticalAlignment="Center"/>
+                                    </Grid>
+                                </Border>
+
+                            </StackPanel>
+                        </ScrollViewer>
+
+                        <!-- Action Controls -->
+                        <StackPanel Grid.Row="2" Margin="0,16,0,0">
+                            <Button Content="Download ZIP Package" Click="DownloadZip_Click" x:Name="DownloadBtn"
+                                    Style="{StaticResource PrimaryButtonStyle}" Height="44"/>
+                            <Button Content="Clear Basket" Click="ClearBasket_Click" x:Name="ClearBtn"
+                                    Style="{StaticResource GhostButtonStyle}" Margin="0,8,0,0"/>
+                        </StackPanel>
+
+                        <!-- Progress Bar Component -->
+                        <StackPanel Grid.Row="3" x:Name="ProgressContainer" Visibility="Collapsed" Margin="0,16,0,0">
+                            <ProgressBar x:Name="ProgressBar" Style="{StaticResource ModernProgressBar}" Minimum="0" Maximum="100"/>
+                            <TextBlock x:Name="ProgressStatus" Text="Initializing..." Foreground="{StaticResource TextMuted}"
+                                       FontSize="11.5" HorizontalAlignment="Center" Margin="0,8,0,0"/>
+                        </StackPanel>
+                    </Grid>
+                </Border>
+            </Grid>
+        </Grid>
+    </Border>
+</Window>
